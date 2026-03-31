@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  owner
+  admin
+  customer
+  driver
+}
+
+enum CustomerTier {
+  standard
+  recommended
+  partner
+}
+
+enum ContractStatus {
+  requested
+  approving
+  failed
+  awaiting_signatures
+  active
+  completed
+  expired
+  archived
+}
+
+enum WasteType {
+  chemical
+  biohazard
+  medical
+  industrial
+  general
+}
+
+enum PickupStatus {
+  requested
+  scheduled
+  completed
+  cancelled
+}
+
+model User {
+  id        String   @id // Firebase/Neon Auth UID
+  name      String
+  email     String   @unique
+  role      UserRole
+  tier      CustomerTier?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contracts       Contract[]
+  pickupOrders    PickupOrder[] @relation("CustomerPickups")
+  driverPickups   PickupOrder[] @relation("DriverPickups")
+}
+
+model Contract {
+  id                 String         @id @default(uuid())
+  customerId         String
+  customer           User           @relation(fields: [customerId], references: [id])
+  customerName       String?
+  customerEmail      String?
+  companyName        String?
+  address            String?
+  city               String?
+  contactTitle       String?
+  serviceDescription String
+  tier               CustomerTier
+  status             ContractStatus
+  requestedDate      DateTime
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  startDate          DateTime?
+  endDate            DateTime?
+  documentUrl        String?
+  pandaDocId         String?
+  customerSignature  String?
+  ownerSignature     String?
+  archived           Boolean        @default(false)
+  notes              String?
+  lastError          String?
+  approvedBy         String?
+}
+
+model PickupOrder {
+  id               String       @id @default(uuid())
+  customerId       String
+  customer         User         @relation("CustomerPickups", fields: [customerId], references: [id])
+  customerName     String?
+  customerEmail    String?
+  wasteType        WasteType
+  quantity         String
+  preferredDate    DateTime
+  actualPickupDate DateTime?
+  status           PickupStatus
+  driverId         String?
+  driver           User?        @relation("DriverPickups", fields: [driverId], references: [id])
+  driverName       String?
+  notes            String?
+  address          String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model IncinerationReport {
+  id              String   @id @default(uuid())
+  date            DateTime
+  facility        String
+  originalContent String
+  summary         String?
+  categories      String[]
+  keyMetrics      Json
+  generatedBy     String?
+  createdAt       DateTime @default(now())
+}

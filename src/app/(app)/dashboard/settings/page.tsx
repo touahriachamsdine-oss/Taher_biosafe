@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/context/language-context';
-// TODO: Implement password change using Better Auth
+// TODO: Implement password change
 
 const settingsFormSchema = z.object({
   name: z.string().min(1, { message: "Name cannot be empty." }),
@@ -45,7 +45,7 @@ const settingsFormSchema = z.object({
 type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
 export default function SettingsPage() {
-  const { user, session, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +86,7 @@ export default function SettingsPage() {
   };
 
   const onSubmit: SubmitHandler<SettingsFormValues> = async (data) => {
-    if (!user || !session) {
+    if (!user) {
       toast({ title: tr('errorDialogTitle'), description: tr('userNotLoggedInError'), variant: "destructive" });
       return;
     }
@@ -118,7 +118,7 @@ export default function SettingsPage() {
 
     // Handle password change (Stubbed)
     if (data.newPassword && data.currentPassword) {
-      console.log("Attempting to change password via Better Auth (stubbed)");
+      console.log("Attempting to change password (stubbed)");
       toast({
         title: tr('passwordChangeAttemptTitle'),
         description: "Password updates will be integrated with the new authentication provider soon.",

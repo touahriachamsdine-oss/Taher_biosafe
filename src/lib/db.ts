@@ -1,11 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { PrismaNeon } from '@prisma/adapter-neon';
-import * as dotenv from 'dotenv';
-import path from 'path';
-
-// Load .env file explicitly
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 // Stability: Use neonConfig.poolQueryViaFetch = true if WebSockets fail in some environments
 // neonConfig.poolQueryViaFetch = true; 

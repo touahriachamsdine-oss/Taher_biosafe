@@ -21,12 +21,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
 
   const refreshSession = async () => {
+    console.log('[AUTH] refreshing session...');
     try {
       const res = await fetch('/api/auth/me', { cache: 'no-store' });
       const data = await res.json();
+      console.log('[AUTH] session response:', data);
       if (data.user) {
         setUser(data.user);
       } else {
+        console.log('[AUTH] no active session found');
         setUser(null);
       }
     } catch (error) {

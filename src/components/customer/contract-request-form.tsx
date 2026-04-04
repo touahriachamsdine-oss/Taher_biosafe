@@ -45,7 +45,7 @@ const formSchema = z.object({
 
 export function ContractRequestForm() {
   const router = useRouter();
-  const { user, session } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -67,7 +67,7 @@ export function ContractRequestForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user || !session) {
+    if (!user) {
       toast({ title: 'Authentication Error', description: 'You must be logged in to submit a request.', variant: 'destructive' });
       return;
     }
@@ -79,7 +79,6 @@ export function ContractRequestForm() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}`,
         },
         body: JSON.stringify(values),
       });

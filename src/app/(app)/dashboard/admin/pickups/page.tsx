@@ -43,8 +43,8 @@ export default function AdminPickupsPage() {
     setError(null);
     try {
       const [pickupsRes, driversRes] = await Promise.all([
-        fetch('/api/pickups', { headers: { 'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}` } }),
-        fetch('/api/users?role=driver', { headers: { 'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}` } })
+        fetch('/api/pickups'),
+        fetch('/api/users?role=driver')
       ]);
 
       if (!pickupsRes.ok || !driversRes.ok) {
@@ -100,7 +100,6 @@ export default function AdminPickupsPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}`
         },
         body: JSON.stringify({ id: pickupId, ...updates })
       });

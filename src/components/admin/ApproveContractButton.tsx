@@ -14,7 +14,7 @@ interface ApproveContractButtonProps {
 }
 
 export function ApproveContractButton({ contract, onSuccess }: ApproveContractButtonProps) {
-  const { user, session } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -56,7 +56,7 @@ export function ApproveContractButton({ contract, onSuccess }: ApproveContractBu
       toast({ title: 'Error', description: 'Contract ID is missing.', variant: 'destructive' });
       return;
     }
-    if (!user || !session) {
+    if (!user) {
       setError('Cannot approve: User not authenticated.');
       toast({ title: 'Authentication Error', description: 'You must be logged in.', variant: 'destructive' });
       return;
@@ -70,7 +70,6 @@ export function ApproveContractButton({ contract, onSuccess }: ApproveContractBu
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}`,
           },
           body: JSON.stringify({ contractId: contract.id }),
         });

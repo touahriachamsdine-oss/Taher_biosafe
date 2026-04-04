@@ -62,11 +62,7 @@ export default function AdminContractsPage() {
 
     try {
       // Use the newly created API route
-      const response = await fetch('/api/contracts', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}` // Example token retrieval
-        }
-      });
+      const response = await fetch('/api/contracts');
 
       if (!response.ok) {
         throw new Error(`Failed to fetch contracts: ${response.statusText}`);

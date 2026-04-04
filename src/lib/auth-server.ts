@@ -2,7 +2,7 @@ import prisma from "./db";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 import { User } from "@prisma/client";
-import { verifyPassword } from "./password";
+export { verifyPassword } from "./password";
 
 const SESSION_COOKIE_NAME = "auth_session";
 

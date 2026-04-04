@@ -50,11 +50,7 @@ export default function UserManagementPage() {
     setError(null);
 
     try {
-      const response = await fetch('/api/users', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}`
-        }
-      });
+      const response = await fetch('/api/users');
 
       if (!response.ok) {
         throw new Error('Failed to fetch users');
@@ -120,9 +116,6 @@ export default function UserManagementPage() {
     try {
       const response = await fetch(`/api/users?id=${userId}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}`
-        }
       });
       if (!response.ok) throw new Error('Failed to delete user');
 
@@ -145,7 +138,6 @@ export default function UserManagementPage() {
         method: selectedUser ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('better-auth.session_token') || ''}`
         },
         body: JSON.stringify({
           id: userData.id,

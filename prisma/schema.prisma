@@ -49,18 +49,29 @@ enum PickupStatus {
 }
 
 model User {
-  id        String   @id // Firebase/Neon Auth UID
-  name      String
-  email     String   @unique
-  role      UserRole
-  tier      CustomerTier?
-  avatarUrl String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  password      String?
+  role          UserRole  @default(customer)
+  tier          CustomerTier?
+  avatarUrl     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  contracts       Contract[]
-  pickupOrders    PickupOrder[] @relation("CustomerPickups")
-  driverPickups   PickupOrder[] @relation("DriverPickups")
+  contracts     Contract[]
+  pickupOrders  PickupOrder[] @relation("CustomerPickups")
+  driverPickups PickupOrder[] @relation("DriverPickups")
+  sessions      Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Contract {

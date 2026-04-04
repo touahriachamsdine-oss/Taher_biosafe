@@ -2,81 +2,63 @@
 
 import type { User, UserRole, CustomerTier } from '@/types';
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useSession, signOut, signIn } from '@/lib/auth-client';
 import { useRouter } from 'next/navigation';
-import { useLanguage } from './language-context';
 
 interface AuthContextType {
   user: User | null;
-  session: any | null;
-  loginWithNeon: (email: string, password: string, role: UserRole, tier?: CustomerTier, name?: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   isLoading: boolean;
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const { data: session, isPending: sessionLoading } = useSession();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
-  const { t } = useLanguage();
 
-  const syncProfile = async (sessionUser: any, role?: UserRole, tier?: CustomerTier, name?: string) => {
+  const refreshSession = async () => {
     try {
-      const response = await fetch('/api/auth/profile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          id: sessionUser.id,
-          email: sessionUser.email,
-          name: name || sessionUser.name,
-          role: role,
-          tier: tier,
-        }),
-      });
-
-      if (response.ok) {
-        const profile = await response.json();
-        setUser(profile);
+      const res = await fetch('/api/auth/me');
+      const data = await res.json();
+      if (data.user) {
+        setUser(data.user);
+      } else {
+        setUser(null);
       }
     } catch (error) {
-      console.error('Failed to sync profile:', error);
+      console.error('[AUTH] Failed to fetch session:', error);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    if (!sessionLoading) {
-      if (session?.user) {
-        syncProfile(session.user);
-      } else {
-        setUser(null);
-      }
-      setIsLoading(false);
-    }
-  }, [session, sessionLoading]);
+    refreshSession();
+  }, []);
 
-  const loginWithNeon = async (email: string, password: string, role: UserRole, tier?: CustomerTier, name?: string) => {
+  const login = async (email: string, password: string) => {
     setIsLoading(true);
     try {
-      const { data, error } = await signIn.email({
-        email,
-        password,
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       });
 
-      if (error) {
-        throw error;
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Login failed');
       }
 
-      if (data?.user) {
-        await syncProfile(data.user, role, tier, name);
-        router.push('/dashboard');
-      }
+      setUser(data.user);
+      router.push('/dashboard');
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('[AUTH] Login failed:', error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -86,18 +68,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     setIsLoading(true);
     try {
-      await signOut();
+      await fetch('/api/auth/logout', { method: 'POST' });
       setUser(null);
       router.push('/login');
     } catch (error) {
-      console.error('Error signing out:', error);
+      console.error('[AUTH] Logout failed:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loginWithNeon, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, login, logout, isLoading, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );

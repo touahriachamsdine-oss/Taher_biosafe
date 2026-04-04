@@ -1,11 +1,21 @@
-import "dotenv/config";
 import { PrismaClient } from '@prisma/client';
-import { Pool } from '@neondatabase/serverless';
+import { Pool, neonConfig } from '@neondatabase/serverless';
 import { PrismaNeon } from '@prisma/adapter-neon';
 
+// Stability: Use neonConfig.poolQueryViaFetch = true if WebSockets fail in some environments
+// neonConfig.poolQueryViaFetch = true; 
+
 const prismaClientSingleton = () => {
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const url = process.env.DATABASE_URL;
+
+    if (!url) {
+        console.warn("[DB] DATABASE_URL is not set. Using local fallback for initialization only.");
+    }
+
+    const pool = new Pool({ connectionString: url });
     const adapter = new PrismaNeon(pool as any);
+
+    // In Prisma 7, the adapter handles the actual connection.
     return new PrismaClient({ adapter });
 };
 

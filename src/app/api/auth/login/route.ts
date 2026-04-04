@@ -29,6 +29,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ user: { id: user.id, email: user.email, role: user.role, name: user.name } });
     } catch (error: any) {
         console.error("[AUTH] Login error:", error);
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+        return NextResponse.json({
+            error: "Internal server error",
+            details: error instanceof Error ? error.message : String(error),
+            stack: error instanceof Error ? error.stack : undefined
+        }, { status: 500 });
     }
 }

@@ -28,7 +28,7 @@ const formSchema = z.object({
 
 export function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, loginAsRole } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -123,6 +123,45 @@ export function LoginForm() {
             </>
           )}
         </Button>
+
+        {/* Quick Login Section (MVP Mode) */}
+        <div className="pt-4 border-t border-border space-y-4">
+          <div className="text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Quick Login (MVP Mode)
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => loginAsRole('admin')}
+              disabled={isLoading}
+              className="text-[10px] sm:text-xs"
+            >
+              As Admin
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => loginAsRole('customer')}
+              disabled={isLoading}
+              className="text-[10px] sm:text-xs"
+            >
+              As Customer
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => loginAsRole('driver')}
+              disabled={isLoading}
+              className="text-[10px] sm:text-xs"
+            >
+              As Driver
+            </Button>
+          </div>
+        </div>
       </form>
     </Form>
   );

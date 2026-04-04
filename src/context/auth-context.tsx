@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
+  loginAsRole: (role: UserRole) => Promise<void>;
   logout: () => Promise<void>;
   isLoading: boolean;
   refreshSession: () => Promise<void>;
@@ -65,6 +66,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const loginAsRole = async (role: UserRole) => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Login failed');
+      }
+
+      setUser(data.user);
+      router.push('/dashboard');
+    } catch (error) {
+      console.error('[AUTH] Bypass login failed:', error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const logout = async () => {
     setIsLoading(true);
     try {
@@ -79,7 +105,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading, refreshSession }}>
+    <AuthContext.Provider value={{ user, login, loginAsRole, logout, isLoading, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );
